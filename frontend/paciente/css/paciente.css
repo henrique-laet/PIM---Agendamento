@@ -1,0 +1,50 @@
+/* VitaCare - Estilos compartilhados do Portal do Paciente */
+
+/* ===== Vitrine (index) ===== */
+.hero {
+  position: relative; overflow: hidden;
+  padding-block: clamp(3rem, 9vw, 6.5rem);
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--vc-primary) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 110%, color-mix(in srgb, var(--vc-accent) 14%, transparent), transparent 70%);
+}
+.hero .container { display: grid; gap: 3rem; grid-template-columns: 1.1fr .9fr; align-items: center; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.03em; }
+.hero .destaque { color: var(--vc-primary); }
+.hero .lead { font-size: 1.15rem; max-width: 34rem; color: var(--vc-muted); }
+.hero .stack > * { animation: vc-subir .6s var(--vc-ease) backwards; }
+.hero .stack > :nth-child(2) { animation-delay: .08s; }
+.hero .stack > :nth-child(3) { animation-delay: .16s; }
+.hero .stack > :nth-child(4) { animation-delay: .24s; }
+
+.hero-visual { display: grid; gap: .9rem; justify-items: end; animation: vc-subir .8s .2s var(--vc-ease) backwards; }
+.hero-visual .card { width: min(100%, 340px); }
+.hero-visual .card:nth-child(2) { transform: translateX(-1.5rem); }
+.hero-visual .linha { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.hero-visual .icone-circulo { margin-bottom: 0; }
+
+@keyframes vc-subir { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.secao { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.secao-titulo { text-align: center; max-width: 38rem; margin: 0 auto 2rem; }
+
+.passos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); counter-reset: passo; }
+.passo { position: relative; padding-top: 2.6rem; }
+.passo::before {
+  counter-increment: passo; content: counter(passo);
+  position: absolute; top: 1rem; left: 1.25rem;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--vc-primary); color: var(--vc-on-primary); font-weight: 800;
+}
+
+.rodape { border-top: 1px solid var(--vc-border); padding-block: 1.75rem; text-align: center; font-size: .9rem; }
+
+@media (max-width: 820px) {
+  .hero .container { grid-template-columns: 1fr; }
+  .hero-visual { justify-items: start; }
+  .hero-visual .card:nth-child(2) { transform: none; }
+}
+@media (max-width: 520px) {
+  .oculta-mobile, .saudacao { display: none; }
+}
