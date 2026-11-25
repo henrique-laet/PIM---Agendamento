@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — VitaCare</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var t = localStorage.getItem('vitacare.tema');
+      var escuro = t ? t === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = escuro ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="css/paciente.css">
+  <style>
+    .auth { padding-block: clamp(1.5rem, 5vw, 3.5rem); min-height: calc(100vh - 64px); }
+    .auth-grade { display: grid; gap: 2.5rem; grid-template-columns: 1fr minmax(0, 480px); align-items: center; }
+    .auth-lateral h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); letter-spacing: -.03em; }
+    .auth-lateral .destaque { color: var(--vc-primary); }
+    .beneficios { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 1rem; }
+    .beneficios li { display: flex; gap: .9rem; align-items: center; }
+    .beneficios .icone-circulo { margin: 0; flex: none; }
+
+    .auth-card { padding: clamp(1.25rem, 4vw, 2rem); }
+    .abas { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .3rem; margin-bottom: 1.5rem;
+            background: var(--vc-surface-2); border-radius: var(--vc-radius-sm); }
+    .abas button { padding: .65rem; border: 0; border-radius: 8px; background: transparent; color: var(--vc-muted);
+                   font: 600 .95rem var(--vc-font); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+    .abas button[aria-selected="true"] { background: var(--vc-surface); color: var(--vc-text); box-shadow: var(--vc-shadow); }
+    .abas button:hover { color: var(--vc-text); }
+
+    form[hidden] { display: none; }
+    form { display: grid; gap: .85rem; }
+    .duas-colunas { display: grid; gap: .85rem; grid-template-columns: 1fr 1fr; }
+    .opcional { font-weight: 400; color: var(--vc-muted); }
+
+    .campo-senha { position: relative; }
+    .campo-senha .input { padding-right: 3rem; }
+    .btn-olho { position: absolute; top: 50%; right: .35rem; transform: translateY(-50%);
+                width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
+                border: 0; border-radius: 8px; background: transparent; color: var(--vc-muted); cursor: pointer; }
+    .btn-olho:hover { color: var(--vc-primary); background: var(--vc-primary-soft); }
+    .btn-olho svg { width: 1.2rem; height: 1.2rem; }
+
+    .forca { display: grid; gap: .3rem; font-size: .85rem; color: var(--vc-muted); }
+    .forca-barra { height: 6px; border-radius: 3px; background: var(--vc-surface-2); overflow: hidden; }
+    .forca-barra::after { content: ''; display: block; height: 100%; width: 0; border-radius: 3px;
+                          background: var(--vc-danger); transition: width .25s var(--vc-ease), background .25s; }
+    .forca[data-nivel="1"] .forca-barra::after { width: 33%; background: var(--vc-danger); }
+    .forca[data-nivel="2"] .forca-barra::after { width: 66%; background: var(--vc-warning); }
+    .forca[data-nivel="3"] .forca-barra::after { width: 100%; background: var(--vc-success); }
+
+    .alerta { padding: .75rem 1rem; border-radius: var(--vc-radius-sm); font-size: .9rem; font-weight: 500;
+              background: var(--vc-danger-soft); color: var(--vc-danger); }
+    .alerta[hidden] { display: none; }
+    .troca { text-align: center; font-size: .92rem; margin: .5rem 0 0; }
+    .troca button { border: 0; background: none; padding: 0; color: var(--vc-primary); font: inherit; font-weight: 600;
+                    cursor: pointer; text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .auth-grade { grid-template-columns: 1fr; }
+      .auth-lateral { display: none; }
+    }
+    @media (max-width: 460px) { .duas-colunas { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <a class="marca" href="index.html"><i data-lucide="heart-pulse"></i> VitaCare</a>
+      <button id="btn-tema" class="btn btn-ghost btn-sm" type="button" aria-label="Alternar entre tema claro e escuro">
+        <i data-lucide="moon"></i> <span class="oculta-mobile">Tema</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="auth">
+    <div class="container auth-grade">
+      <aside class="auth-lateral">
+        <h1>Cuidar da saúde <span class="destaque">sem complicação.</span></h1>
+        <p class="lead muted">Entre ou crie sua conta para agendar e acompanhar suas consultas.</p>
+        <ul class="beneficios">
+          <li><div class="icone-circulo"><i data-lucide="calendar-check"></i></div><span>Veja os horários livres e escolha o seu</span></li>
+          <li><div class="icone-circulo"><i data-lucide="calendar-x"></i></div><span>Cancele quando precisar, sem burocracia</span></li>
+          <li><div class="icone-circulo"><i data-lucide="hand"></i></div><span>Tradução para Libras em todas as telas</span></li>
+        </ul>
+      </aside>
+
+      <section class="card auth-card" aria-label="Acesso à conta">
+        <div class="abas" role="tablist" aria-label="Escolha uma opção">
+          <button type="button" role="tab" id="aba-entrar" aria-controls="form-entrar" aria-selected="true">Entrar</button>
+          <button type="button" role="tab" id="aba-cadastro" aria-controls="form-cadastro" aria-selected="false" tabindex="-1">Criar conta</button>
+        </div>
+
+        <!-- ===== Entrar ===== -->
+        <form id="form-entrar" role="tabpanel" aria-labelledby="aba-entrar" novalidate>
+          <div id="alerta-entrar" class="alerta" role="alert" hidden></div>
+
+          <div class="campo">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" class="input" type="email" autocomplete="email" inputmode="email"
+                   placeholder="voce@exemplo.com" aria-describedby="erro-login-email" required>
+            <span class="erro" id="erro-login-email"></span>
+          </div>
+
+          <div class="campo">
+            <label for="login-senha">Senha</label>
+            <div class="campo-senha">
+              <input id="login-senha" class="input" type="password" autocomplete="current-password"
+                     aria-describedby="erro-login-senha" required>
+              <button class="btn-olho" type="button" data-alvo="login-senha" aria-label="Mostrar senha" aria-pressed="false">
+                <span class="ico-ver"><i data-lucide="eye"></i></span>
+                <span class="ico-ocultar" hidden><i data-lucide="eye-off"></i></span>
+              </button>
+            </div>
+            <span class="erro" id="erro-login-senha"></span>
+          </div>
+
+          <button id="btn-entrar" class="btn btn-primary btn-block btn-lg" type="submit">Entrar</button>
+          <p class="troca">Ainda não tem conta? <button type="button" data-ir="cadastro">Criar conta</button></p>
+        </form>
+
+        <!-- ===== Criar conta ===== -->
+        <form id="form-cadastro" role="tabpanel" aria-labelledby="aba-cadastro" novalidate hidden>
+          <div id="alerta-cadastro" class="alerta" role="alert" hidden></div>
+
+          <div class="campo">
+            <label for="cad-nome">Nome completo</label>
+            <input id="cad-nome" class="input" type="text" autocomplete="name" placeholder="Maria da Silva"
+                   aria-describedby="erro-cad-nome" required>
+            <span class="erro" id="erro-cad-nome"></span>
+          </div>
+
+          <div class="campo">
+            <label for="cad-email">E-mail</label>
+            <input id="cad-email" class="input" type="email" autocomplete="email" inputmode="email"
+                   placeholder="voce@exemplo.com" aria-describedby="erro-cad-email" required>
+            <span class="erro" id="erro-cad-email"></span>
+          </div>
+
+          <div class="duas-colunas">
+            <div class="campo">
+              <label for="cad-cpf">CPF</label>
+              <input id="cad-cpf" class="input" type="text" inputmode="numeric" autocomplete="off"
+                     placeholder="000.000.000-00" maxlength="14" aria-describedby="erro-cad-cpf" required>
+              <span class="erro" id="erro-cad-cpf"></span>
+            </div>
+            <div class="campo">
+              <label for="cad-telefone">Telefone <span class="opcional">(opcional)</span></label>
+              <input id="cad-telefone" class="input" type="tel" autocomplete="tel-national"
+                     placeholder="(11) 98765-4321" maxlength="15" aria-describedby="erro-cad-telefone">
+              <span class="erro" id="erro-cad-telefone"></span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="cad-nascimento">Data de nascimento <span class="opcional">(opcional)</span></label>
+            <input id="cad-nascimento" class="input" type="date" autocomplete="bday" min="1900-01-01"
+                   aria-describedby="erro-cad-nascimento">
+            <span class="erro" id="erro-cad-nascimento"></span>
+          </div>
+
+          <div class="campo">
+            <label for="cad-senha">Senha</label>
+            <div class="campo-senha">
+              <input id="cad-senha" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="72"
+                     aria-describedby="forca-texto erro-cad-senha" required>
+              <button class="btn-olho" type="button" data-alvo="cad-senha" aria-label="Mostrar senha" aria-pressed="false">
+                <span class="ico-ver"><i data-lucide="eye"></i></span>
+                <span class="ico-ocultar" hidden><i data-lucide="eye-off"></i></span>
+              </button>
+            </div>
+            <div class="forca" id="forca" data-nivel="0">
+              <div class="forca-barra" aria-hidden="true"></div>
+              <span id="forca-texto" aria-live="polite">Use pelo menos 8 caracteres.</span>
+            </div>
+            <span class="erro" id="erro-cad-senha"></span>
+          </div>
+
+          <div class="campo">
+            <label for="cad-confirmar">Repita a senha</label>
+            <div class="campo-senha">
+              <input id="cad-confirmar" class="input" type="password" autocomplete="new-password" maxlength="72"
+                     aria-describedby="erro-cad-confirmar" required>
+              <button class="btn-olho" type="button" data-alvo="cad-confirmar" aria-label="Mostrar senha" aria-pressed="false">
+                <span class="ico-ver"><i data-lucide="eye"></i></span>
+                <span class="ico-ocultar" hidden><i data-lucide="eye-off"></i></span>
+              </button>
+            </div>
+            <span class="erro" id="erro-cad-confirmar"></span>
+          </div>
+
+          <button id="btn-cadastrar" class="btn btn-primary btn-block btn-lg" type="submit">Criar conta</button>
+          <p class="troca">Já tem conta? <button type="button" data-ir="entrar">Entrar</button></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../shared/js/acessibilidade.js" defer></script>
+  <script type="module">
+    import { api, sessao } from '../shared/js/api.js';
+    import { alternarTema, comCarregamento, renderizarIcones, toast } from '../shared/js/ui.js';
+    import {
+      avaliarSenha, emailValido, mascararCpf, mascararTelefone,
+      somenteDigitos, telefoneValido, validarCpf,
+    } from '../shared/js/validacao.js';
+
+    // Para onde ir depois de entrar. Vira 'agendar.html' quando essa página existir.
+    const DESTINO = 'index.html';
+
+    const $ = (id) => document.getElementById(id);
+
+    function iniciar() {
+      document.getElementById('btn-tema').addEventListener('click', alternarTema);
+      configurarAbas();
+      configurarOlhos();
+      configurarLogin();
+      configurarCadastro();
+      renderizarIcones();
+    }
+
+    // Quem já está logado não precisa ver esta tela.
+    if (!sessao.expirada() && sessao.perfil === 'paciente') location.replace(DESTINO);
+    else iniciar();
+
+    /* ---------- Abas (Entrar / Criar conta) ---------- */
+    function configurarAbas() {
+      const abas = { entrar: $('aba-entrar'), cadastro: $('aba-cadastro') };
+
+      function mostrar(nome, { focar = false } = {}) {
+        const cadastro = nome === 'cadastro';
+        for (const [chave, aba] of Object.entries(abas)) {
+          const ativa = chave === nome;
+          aba.setAttribute('aria-selected', String(ativa));
+          aba.tabIndex = ativa ? 0 : -1;
+        }
+        $('form-entrar').hidden = cadastro;
+        $('form-cadastro').hidden = !cadastro;
+        history.replaceState(null, '', cadastro ? '#cadastro' : location.pathname + location.search);
+        document.title = `${cadastro ? 'Criar conta' : 'Entrar'} — VitaCare`;
+        if (focar) abas[nome].focus();
+      }
+
+      for (const [nome, aba] of Object.entries(abas)) aba.addEventListener('click', () => mostrar(nome));
+      // Setas ← → trocam de aba, como em qualquer componente de abas acessível
+      $('aba-entrar').parentElement.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        mostrar(document.activeElement === abas.entrar ? 'cadastro' : 'entrar', { focar: true });
+      });
+      document.querySelectorAll('[data-ir]').forEach((b) =>
+        b.addEventListener('click', () => mostrar(b.dataset.ir, { focar: false }))
+      );
+      window.addEventListener('hashchange', () => mostrar(location.hash === '#cadastro' ? 'cadastro' : 'entrar'));
+      mostrar(location.hash === '#cadastro' ? 'cadastro' : 'entrar');
+    }
+
+    /* ---------- Mostrar / ocultar senha ---------- */
+    function configurarOlhos() {
+      document.querySelectorAll('.btn-olho').forEach((botao) => {
+        botao.addEventListener('click', () => {
+          const campo = $(botao.dataset.alvo);
+          const mostrar = campo.type === 'password';
+          campo.type = mostrar ? 'text' : 'password';
+          botao.setAttribute('aria-pressed', String(mostrar));
+          botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+          botao.querySelector('.ico-ver').hidden = mostrar;
+          botao.querySelector('.ico-ocultar').hidden = !mostrar;
+        });
+      });
+    }
+
+    /* ---------- Validação em tempo real ---------- */
+    function definirErro(input, mensagem) {
+      $(`erro-${input.id}`).textContent = mensagem;
+      input.classList.toggle('is-invalid', Boolean(mensagem));
+      input.setAttribute('aria-invalid', mensagem ? 'true' : 'false');
+    }
+
+    // Só começa a reclamar depois que a pessoa saiu do campo (blur) ou tentou enviar.
+    // Depois disso, revalida a cada tecla, para o erro sumir assim que for corrigido.
+    function registrarCampo(id, validar, mascara) {
+      const input = $(id);
+      let tocado = false;
+      const checar = () => {
+        const mensagem = validar(input.value);
+        definirErro(input, mensagem);
+        return mensagem === '';
+      };
+      input.addEventListener('input', () => {
+        if (mascara) input.value = mascara(input.value);
+        if (tocado) checar();
+      });
+      input.addEventListener('blur', () => { tocado = true; checar(); });
+      return { input, revalidar: checar, validar: () => { tocado = true; return checar(); } };
+    }
+
+    function validarTodos(campos, formulario) {
+      const resultados = campos.map((c) => c.validar()); // roda todos, para mostrar todos os erros
+      if (resultados.every(Boolean)) return true;
+      formulario.querySelector('.is-invalid')?.focus();
+      return false;
+    }
+
+    function mostrarAlerta(id, mensagem) {
+      const alerta = $(id);
+      alerta.textContent = mensagem;
+      alerta.hidden = !mensagem;
+    }
+
+    function concluirAcesso(resposta) {
+      // O portal é só de pacientes; administradores entram pelo painel deles.
+      if (resposta.perfil !== 'paciente') {
+        throw new Error('Esta área é exclusiva para pacientes. Administradores devem usar o painel administrativo.');
+      }
+      sessao.salvar(resposta);
+    }
+
+    /* ---------- Entrar ---------- */
+    function configurarLogin() {
+      const email = registrarCampo('login-email', (v) =>
+        !v.trim() ? 'Informe seu e-mail.' : emailValido(v) ? '' : 'Informe um e-mail válido, como voce@exemplo.com.');
+      const senha = registrarCampo('login-senha', (v) => (v ? '' : 'Informe sua senha.'));
+      let concluido = false;
+
+      $('form-entrar').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (concluido) return;
+        mostrarAlerta('alerta-entrar', '');
+        if (!validarTodos([email, senha], e.currentTarget)) return;
+
+        await comCarregamento($('btn-entrar'), async () => {
+          try {
+            const resposta = await api('/auth/login', {
+              metodo: 'POST',
+              autenticado: false,
+              corpo: { email: email.input.value.trim(), senha: senha.input.value },
+            });
+            concluirAcesso(resposta);
+            concluido = true;
+            location.replace(DESTINO);
+          } catch (erro) {
+            // 401 = e-mail ou senha errados (a API usa a mesma mensagem para os dois, de propósito)
+            mostrarAlerta('alerta-entrar', erro.message);
+          }
+        });
+      });
+    }
+
+    /* ---------- Criar conta ---------- */
+    function configurarCadastro() {
+      const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      $('cad-nascimento').max = hoje;
+
+      const nome = registrarCampo('cad-nome', (v) => {
+        const t = v.trim();
+        if (t.length < 3) return 'Informe seu nome completo.';
+        return t.length > 120 ? 'Use no máximo 120 caracteres.' : '';
+      });
+      const email = registrarCampo('cad-email', (v) =>
+        !v.trim() ? 'Informe seu e-mail.' : emailValido(v) ? '' : 'Informe um e-mail válido, como voce@exemplo.com.');
+      const cpf = registrarCampo('cad-cpf', (v) => {
+        const d = somenteDigitos(v);
+        if (!d) return 'Informe seu CPF.';
+        if (d.length < 11) return 'O CPF deve ter 11 dígitos.';
+        return validarCpf(d) ? '' : 'CPF inválido. Confira os números.';
+      }, mascararCpf);
+      const telefone = registrarCampo('cad-telefone', (v) =>
+        !v.trim() || telefoneValido(v) ? '' : 'Use DDD e número, como (11) 98765-4321.', mascararTelefone);
+      const nascimento = registrarCampo('cad-nascimento', (v) => {
+        if (!v) return '';
+        if (v > hoje) return 'A data não pode ser no futuro.';
+        return v < '1900-01-01' ? 'Confira o ano de nascimento.' : '';
+      });
+      const senha = registrarCampo('cad-senha', (v) => {
+        if (v.length < 8) return 'Use pelo menos 8 caracteres.';
+        return v.length > 72 ? 'Use no máximo 72 caracteres.' : '';
+      });
+      const confirmar = registrarCampo('cad-confirmar', (v) =>
+        !v ? 'Repita a senha.' : v === $('cad-senha').value ? '' : 'As senhas não conferem.');
+
+      // Medidor de força + revalidação da confirmação quando a senha muda
+      senha.input.addEventListener('input', () => {
+        const { nivel, rotulo } = avaliarSenha(senha.input.value);
+        $('forca').dataset.nivel = nivel;
+        $('forca-texto').textContent = nivel ? `Senha ${rotulo}.` : 'Use pelo menos 8 caracteres.';
+        if (confirmar.input.value) confirmar.revalidar();
+      });
+
+      let concluido = false;
+      $('form-cadastro').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (concluido) return;
+        mostrarAlerta('alerta-cadastro', '');
+        const formulario = e.currentTarget;
+        if (!validarTodos([nome, email, cpf, telefone, nascimento, senha, confirmar], formulario)) return;
+
+        await comCarregamento($('btn-cadastrar'), async () => {
+          try {
+            const resposta = await api('/auth/cadastro', {
+              metodo: 'POST',
+              autenticado: false,
+              corpo: {
+                nome: nome.input.value.trim(),
+                email: email.input.value.trim().toLowerCase(),
+                senha: senha.input.value,
+                cpf: somenteDigitos(cpf.input.value),
+                telefone: telefone.input.value.trim() || null,
+                dataNascimento: nascimento.input.value || null,
+              },
+            });
+            concluirAcesso(resposta);
+            concluido = true;
+            toast(`Conta criada! Bem-vindo(a), ${resposta.nome.split(' ')[0]}.`, 'sucesso');
+            setTimeout(() => location.replace(DESTINO), 900);
+          } catch (erro) {
+            // 409 = e-mail ou CPF já cadastrado: aponta o campo certo
+            if (erro.status === 409) {
+              const campo = /cpf/i.test(erro.message) ? cpf : email;
+              definirErro(campo.input, erro.message);
+              campo.input.focus();
+            } else {
+              mostrarAlerta('alerta-cadastro', erro.message);
+            }
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>
