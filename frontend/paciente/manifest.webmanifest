@@ -1,0 +1,16 @@
+{
+  "name": "VitaCare – Portal do Paciente",
+  "short_name": "VitaCare",
+  "description": "Agendamento de consultas médicas da clínica VitaCare.",
+  "lang": "pt-BR",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f8f9",
+  "theme_color": "#0b7f70",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

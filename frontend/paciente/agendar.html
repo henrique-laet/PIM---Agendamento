@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agendar consulta — VitaCare</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var t = localStorage.getItem('vitacare.tema');
+      var escuro = t ? t === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = escuro ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="css/paciente.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b7f70">
+  <link rel="apple-touch-icon" href="icones/icone-192.png">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <a class="marca" href="index.html"><i data-lucide="heart-pulse"></i> VitaCare</a>
+      <nav class="row" aria-label="Principal">
+        <button id="btn-tema" class="btn btn-ghost btn-sm" type="button" aria-label="Alternar entre tema claro e escuro">
+          <i data-lucide="moon"></i> <span class="oculta-mobile">Tema</span>
+        </button>
+        <span id="saudacao" class="muted saudacao"></span>
+        <a class="btn btn-ghost btn-sm" data-nav="agendar" href="agendar.html">Agendar</a>
+        <a class="btn btn-ghost btn-sm" data-nav="consultas" href="minhas-consultas.html">Minhas consultas</a>
+        <button id="btn-sair" class="btn btn-secondary btn-sm" type="button"><i data-lucide="log-out"></i> Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="container">
+      <div class="pagina-titulo">
+        <h1>Agendar consulta</h1>
+        <p class="muted">Escolha a especialidade, o médico e o horário. Só aparecem horários realmente livres.</p>
+      </div>
+      <div id="alerta" class="alerta" role="alert" hidden></div>
+      <div class="agendar-grade">
+        <div>
+          <section class="etapa" id="etapa-esp" aria-labelledby="t-esp">
+            <h2 id="t-esp"><span class="n">1</span> Qual especialidade?</h2>
+            <div class="grid" id="lista-esp"></div>
+          </section>
+          <section class="etapa" id="etapa-med" aria-labelledby="t-med" hidden>
+            <h2 id="t-med"><span class="n">2</span> Com quem?</h2>
+            <div class="grid" id="lista-med"></div>
+          </section>
+          <section class="etapa" id="etapa-hor" aria-labelledby="t-hor" hidden>
+            <h2 id="t-hor"><span class="n">3</span> Quando?</h2>
+            <div class="chips" id="lista-dias" role="group" aria-label="Dias disponíveis"></div>
+            <div class="chips" id="lista-horas" role="group" aria-label="Horários do dia"></div>
+          </section>
+        </div>
+        <aside class="card resumo" aria-label="Resumo do agendamento" aria-live="polite">
+          <h2>Resumo</h2>
+          <dl>
+            <div><dt>Especialidade</dt><dd id="r-esp" class="vazio">Escolha uma especialidade</dd></div>
+            <div><dt>Médico</dt><dd id="r-med" class="vazio">—</dd></div>
+            <div><dt>Data</dt><dd id="r-dia" class="vazio">—</dd></div>
+            <div><dt>Horário</dt><dd id="r-hora" class="vazio">—</dd></div>
+          </dl>
+          <button id="btn-confirmar" class="btn btn-primary btn-block btn-lg" type="button" disabled>
+            <i data-lucide="calendar-check"></i> Confirmar consulta
+          </button>
+          <button id="btn-limpar" class="btn btn-ghost btn-sm btn-block" type="button" hidden>Recomeçar</button>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../shared/js/acessibilidade.js" defer></script>
+  <script type="module">
+    import { api } from '../shared/js/api.js';
+    import { comCarregamento, confirmar, formatarHora, renderizarIcones, toast } from '../shared/js/ui.js';
+    import { iniciarPagina, sessaoVenceu } from './js/topo.js';
+
+    const $ = (id) => document.getElementById(id);
+    const estado = { esp: null, medico: null, horarios: [], dia: null, horario: null };
+
+    function el(tag, classe, texto) {
+      const e = document.createElement(tag);
+      if (classe) e.className = classe;
+      if (texto !== undefined) e.textContent = texto;
+      return e;
+    }
+    const esqueleto = (alvo, n = 3) => alvo.replaceChildren(...Array.from({ length: n }, () => {
+      const s = el('div', 'skeleton'); s.style.height = '84px'; return s;
+    }));
+    const diaDe = (iso) => iso.slice(0, 10);
+    const dataLonga = (iso) => new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+    const iniciais = (nome) => nome.replace(/^(Dr|Dra)\.?\s+/i, '').split(' ').slice(0, 2).map((p) => p[0]).join('');
+
+    function mostrarErro(msg, retentar) {
+      const a = $('alerta');
+      a.replaceChildren(el('span', '', msg));
+      if (retentar) {
+        const b = el('button', 'btn btn-secondary btn-sm', 'Tentar de novo');
+        b.type = 'button';
+        b.addEventListener('click', () => { a.hidden = true; retentar(); });
+        a.append(b);
+      }
+      a.hidden = false;
+    }
+    function tratar(erro, retentar) { if (!sessaoVenceu(erro)) mostrarErro(erro.message, retentar); }
+
+    function revelar(etapa) {
+      etapa.hidden = false;
+      etapa.style.animation = 'none'; etapa.offsetHeight; etapa.style.animation = '';
+      etapa.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function marcar(container, alvo) {
+      container.querySelectorAll('[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b === alvo)));
+    }
+    function resumo() {
+      const campos = [
+        ['r-esp', estado.esp?.nome, 'Escolha uma especialidade'],
+        ['r-med', estado.medico?.nome, '—'],
+        ['r-dia', estado.dia ? dataLonga(estado.dia + 'T12:00:00') : null, '—'],
+        ['r-hora', estado.horario ? formatarHora(estado.horario.dataHora) : null, '—'],
+      ];
+      for (const [id, valor, vazio] of campos) {
+        const d = $(id);
+        const mudou = d.textContent !== (valor ?? vazio);
+        d.textContent = valor ?? vazio;
+        d.classList.toggle('vazio', !valor);
+        if (valor && mudou) { d.classList.remove('novo'); d.offsetHeight; d.classList.add('novo'); }
+      }
+      $('btn-confirmar').disabled = !estado.horario;
+      $('btn-limpar').hidden = !estado.esp;
+    }
+
+    /* 1. Especialidades */
+    async function carregarEspecialidades() {
+      esqueleto($('lista-esp'), 6);
+      try {
+        const lista = await api('/especialidades', { autenticado: false });
+        $('lista-esp').replaceChildren(...lista.map((e) => {
+          const b = el('button', 'card card-interativo esp-card');
+          b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+          const ic = el('div', 'icone-circulo'); const i = document.createElement('i');
+          i.dataset.lucide = e.icone || 'stethoscope'; ic.append(i);
+          b.append(ic, el('span', '', e.nome));
+          b.addEventListener('click', () => { marcar($('lista-esp'), b); escolherEspecialidade(e); });
+          return b;
+        }));
+        renderizarIcones();
+      } catch (erro) { $('lista-esp').replaceChildren(); tratar(erro, carregarEspecialidades); }
+    }
+
+    /* 2. Médicos */
+    async function escolherEspecialidade(esp) {
+      Object.assign(estado, { esp, medico: null, horarios: [], dia: null, horario: null });
+      $('etapa-hor').hidden = true; resumo();
+      revelar($('etapa-med')); esqueleto($('lista-med'), 2);
+      try {
+        const medicos = await api(`/medicos?especialidadeId=${esp.id}`, { autenticado: false });
+        if (!medicos.length) { $('lista-med').replaceChildren(el('p', 'muted', 'Nenhum médico disponível nesta especialidade.')); return; }
+        $('lista-med').replaceChildren(...medicos.map((m) => {
+          const b = el('button', 'card card-interativo medico-card');
+          b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+          const info = el('div'); info.append(el('strong', '', m.nome), el('p', 'muted', m.crm), el('p', 'muted', m.bio ?? ''));
+          b.append(el('div', 'avatar', iniciais(m.nome)), info);
+          b.addEventListener('click', () => { marcar($('lista-med'), b); escolherMedico(m); });
+          return b;
+        }));
+      } catch (erro) { tratar(erro, () => escolherEspecialidade(esp)); }
+    }
+
+    /* 3. Dias e horários */
+    async function escolherMedico(medico) {
+      Object.assign(estado, { medico, dia: null, horario: null }); resumo();
+      revelar($('etapa-hor'));
+      $('lista-horas').replaceChildren();
+      const ds = $('lista-dias'); ds.replaceChildren(el('div', 'skeleton')); ds.firstChild.style.cssText = 'height:56px;width:100%';
+      try {
+        estado.horarios = await api(`/medicos/${medico.id}/horarios`, { autenticado: false });
+        desenharDias();
+      } catch (erro) { ds.replaceChildren(); tratar(erro, () => escolherMedico(medico)); }
+    }
+    function desenharDias() {
+      const porDia = Map.groupBy(estado.horarios, (h) => diaDe(h.dataHora));
+      if (!porDia.size) {
+        $('lista-dias').replaceChildren(el('p', 'muted', 'Este médico não tem horários livres no momento.'));
+        $('lista-horas').replaceChildren(); return;
+      }
+      $('lista-dias').replaceChildren(...[...porDia].map(([dia, hs]) => {
+        const d = new Date(dia + 'T12:00:00');
+        const b = el('button', 'chip', d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }));
+        b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.dataset.dia = dia;
+        b.append(el('small', '', `${hs.length} ${hs.length === 1 ? 'horário' : 'horários'}`));
+        b.addEventListener('click', () => escolherDia(dia));
+        return b;
+      }));
+      escolherDia(porDia.keys().next().value); // já deixa o primeiro dia aberto
+    }
+    function escolherDia(dia) {
+      estado.dia = dia; estado.horario = null;
+      marcar($('lista-dias'), $('lista-dias').querySelector(`[data-dia="${dia}"]`));
+      $('lista-horas').replaceChildren(...estado.horarios.filter((h) => diaDe(h.dataHora) === dia).map((h) => {
+        const b = el('button', 'chip', formatarHora(h.dataHora));
+        b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { marcar($('lista-horas'), b); estado.horario = h; resumo(); $('btn-confirmar').focus({ preventScroll: true }); });
+        return b;
+      }));
+      resumo();
+    }
+
+    /* Confirmar */
+    async function confirmarConsulta() {
+      const { esp, medico, horario } = estado;
+      const ok = await confirmar({
+        titulo: 'Confirmar consulta?',
+        mensagem: `${esp.nome} com ${medico.nome}, ${dataLonga(horario.dataHora)} às ${formatarHora(horario.dataHora)}.`,
+        confirmarTexto: 'Confirmar', cancelarTexto: 'Voltar',
+      });
+      if (!ok) return;
+      await comCarregamento($('btn-confirmar'), async () => {
+        try {
+          await api('/agendamentos', { metodo: 'POST', corpo: { horarioId: horario.id } });
+          toast('Consulta agendada! Veja em "Minhas consultas".', 'sucesso');
+          setTimeout(() => location.assign('minhas-consultas.html'), 1100);
+        } catch (erro) {
+          if (sessaoVenceu(erro)) return;
+          toast(erro.status === 409 ? 'Esse horário acabou de ser reservado. Escolha outro.' : erro.message, 'erro', 5000);
+          if (erro.status === 409) escolherMedico(medico); // recarrega só horários livres
+        }
+      });
+    }
+
+    function recomecar() {
+      Object.assign(estado, { esp: null, medico: null, horarios: [], dia: null, horario: null });
+      $('etapa-med').hidden = true; $('etapa-hor').hidden = true;
+      marcar($('lista-esp'), null); resumo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (iniciarPagina('agendar')) {
+      $('btn-confirmar').addEventListener('click', confirmarConsulta);
+      $('btn-limpar').addEventListener('click', recomecar);
+      resumo(); carregarEspecialidades(); renderizarIcones();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel — VitaCare</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var t = localStorage.getItem('vitacare.tema');
+      var escuro = t ? t === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = escuro ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="../shared/css/components.css">
+  <style>
+    .adm { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+    .lado { position: sticky; top: 0; height: 100vh; padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: .35rem;
+            background: linear-gradient(180deg, var(--vc-primary-soft), var(--vc-surface) 60%); border-right: 1px solid var(--vc-border); }
+    .lado .marca { margin: 0 .5rem 1.25rem; font-size: 1.3rem; }
+    .lado nav { display: grid; gap: .25rem; }
+    .lado nav button { display: flex; align-items: center; gap: .7rem; width: 100%; padding: .7rem .85rem; border: 0; border-radius: var(--vc-radius-sm);
+                       background: transparent; color: var(--vc-muted); font: 600 .95rem var(--vc-font); cursor: pointer; text-align: left;
+                       transition: background .2s, color .2s, transform .2s var(--vc-ease); }
+    .lado nav button:hover { color: var(--vc-text); transform: translateX(3px); }
+    .lado nav button[aria-current="page"] { background: var(--vc-primary); color: var(--vc-on-primary); box-shadow: var(--vc-shadow); }
+    .lado nav svg { width: 1.15rem; height: 1.15rem; }
+    .lado .rodape-lado { margin-top: auto; display: grid; gap: .5rem; }
+    .eu { display: flex; align-items: center; gap: .65rem; padding: .6rem; border-radius: var(--vc-radius-sm); background: var(--vc-surface); border: 1px solid var(--vc-border); }
+    .eu small { display: block; color: var(--vc-muted); }
+    .avatar { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+              background: linear-gradient(135deg, var(--vc-primary), var(--vc-accent)); color: #fff; }
+    main { padding: clamp(1.25rem, 3vw, 2.5rem); min-width: 0; }
+    .vista { display: none; }
+    .vista.on { display: block; animation: sobe .45s var(--vc-ease); }
+    @keyframes sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .cabeca { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .cabeca h1 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); letter-spacing: -.02em; margin: 0 0 .2rem; }
+    .stats { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 1.25rem; }
+    .stat { position: relative; overflow: hidden; display: flex; gap: 1rem; align-items: center; transition: transform .25s var(--vc-ease), box-shadow .25s; }
+    .stat:hover { transform: translateY(-4px); box-shadow: var(--vc-shadow-hover); }
+    .stat::after { content: ''; position: absolute; right: -2rem; top: -2rem; width: 6rem; height: 6rem; border-radius: 50%; background: var(--vc-primary-soft); opacity: .7; }
+    .stat .icone-circulo { margin: 0; flex: none; position: relative; z-index: 1; }
+    .stat strong { display: block; font-size: 2rem; line-height: 1; letter-spacing: -.03em; position: relative; z-index: 1; }
+    .stat span { color: var(--vc-muted); font-size: .88rem; position: relative; z-index: 1; }
+    .duas { display: grid; gap: 1.25rem; grid-template-columns: 1.3fr 1fr; align-items: start; }
+    .card h2 { font-size: 1.1rem; margin: 0 0 1rem; }
+    .barra { display: grid; grid-template-columns: 110px 1fr 2rem; gap: .75rem; align-items: center; margin-bottom: .7rem; font-size: .9rem; }
+    .barra i { display: block; height: 12px; border-radius: 6px; background: var(--vc-surface-2); overflow: hidden; }
+    .barra i b { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--vc-primary), var(--vc-accent)); transition: width .9s var(--vc-ease); }
+    .prox { display: flex; gap: .85rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--vc-border); }
+    .prox:first-of-type { border-top: 0; }
+    .data { text-align: center; min-width: 3.2rem; padding: .35rem; border-radius: var(--vc-radius-sm); background: var(--vc-primary-soft); color: var(--vc-primary); font-size: .75rem; font-weight: 700; line-height: 1.1; }
+    .data strong { display: block; font-size: 1.3rem; }
+    .barra-ferr { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+    .barra-ferr .input { max-width: 320px; }
+    .chips { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .chip { padding: .45rem .85rem; border-radius: 999px; border: 1px solid var(--vc-border); background: var(--vc-surface); color: var(--vc-text); font: 600 .85rem var(--vc-font); cursor: pointer; transition: all .2s; }
+    .chip:hover { border-color: var(--vc-primary); }
+    .chip[aria-pressed="true"] { background: var(--vc-primary); border-color: var(--vc-primary); color: var(--vc-on-primary); }
+    .tabela { overflow-x: auto; padding: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th { text-align: left; padding: .85rem 1rem; color: var(--vc-muted); font-weight: 600; font-size: .8rem; border-bottom: 1px solid var(--vc-border); white-space: nowrap; }
+    td { padding: .8rem 1rem; border-bottom: 1px solid var(--vc-border); vertical-align: middle; }
+    tbody tr { transition: background .15s; animation: sobe .35s var(--vc-ease) backwards; }
+    tbody tr:hover { background: var(--vc-surface-2); }
+    tbody tr:last-child td { border-bottom: 0; }
+    td small { display: block; color: var(--vc-muted); }
+    .link { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--vc-primary); cursor: pointer; text-align: left; }
+    .link:hover { text-decoration: underline; }
+    .acoes { display: flex; gap: .4rem; justify-content: flex-end; }
+    .medicos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+    .med { display: grid; gap: .8rem; animation: sobe .4s var(--vc-ease) backwards; transition: transform .25s var(--vc-ease), box-shadow .25s; }
+    .med:hover { transform: translateY(-4px); box-shadow: var(--vc-shadow-hover); }
+    .med.off { opacity: .6; }
+    .med header { display: flex; gap: .85rem; align-items: center; }
+    .med p { margin: 0; font-size: .9rem; }
+    .mini { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .mini div { padding: .55rem; border-radius: var(--vc-radius-sm); background: var(--vc-surface-2); text-align: center; font-size: .78rem; color: var(--vc-muted); }
+    .mini strong { display: block; font-size: 1.2rem; color: var(--vc-text); }
+    dialog.modal { width: min(560px, 94vw); }
+    dialog.modal form { display: grid; gap: .9rem; }
+    .previa { display: flex; gap: .85rem; align-items: center; padding: .85rem; border-radius: var(--vc-radius-sm); background: var(--vc-primary-soft); }
+    .dados { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1.25rem; margin: 1rem 0; }
+    .dados dt { font-size: .78rem; color: var(--vc-muted); }
+    .dados dd { margin: 0; font-weight: 600; word-break: break-word; }
+    .vazio { text-align: center; padding: 2.5rem 1rem; color: var(--vc-muted); }
+    textarea.input { min-height: 80px; resize: vertical; font-family: inherit; }
+    @media (max-width: 900px) {
+      .adm { grid-template-columns: 1fr; } .duas { grid-template-columns: 1fr; }
+      .lado { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: .75rem; }
+      .lado .marca { margin: 0 auto 0 .25rem; } .lado nav { grid-auto-flow: column; width: 100%; order: 3; overflow-x: auto; }
+      .lado nav button span { display: none; } .lado .rodape-lado { margin: 0; flex-direction: row; } .eu { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="adm">
+    <aside class="lado">
+      <a class="marca" href="index.html"><i data-lucide="heart-pulse"></i> VitaCare</a>
+      <nav aria-label="Seções do painel">
+        <button type="button" data-aba="geral"><i data-lucide="layout-dashboard"></i><span>Visão geral</span></button>
+        <button type="button" data-aba="agendamentos"><i data-lucide="calendar-check"></i><span>Agendamentos</span></button>
+        <button type="button" data-aba="medicos"><i data-lucide="stethoscope"></i><span>Médicos</span></button>
+        <button type="button" data-aba="pacientes"><i data-lucide="users"></i><span>Pacientes</span></button>
+      </nav>
+      <div class="rodape-lado">
+        <div class="eu"><div class="avatar" id="eu-ini"></div><div><strong id="eu-nome"></strong><small>Administrador</small></div></div>
+        <div class="row">
+          <button id="btn-tema" class="btn btn-ghost btn-sm" type="button" aria-label="Alternar tema"><i data-lucide="moon"></i> Tema</button>
+          <button id="btn-sair" class="btn btn-secondary btn-sm" type="button"><i data-lucide="log-out"></i> Sair</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <section class="vista" id="v-geral" aria-label="Visão geral"></section>
+      <section class="vista" id="v-agendamentos" aria-label="Agendamentos"></section>
+      <section class="vista" id="v-medicos" aria-label="Médicos"></section>
+      <section class="vista" id="v-pacientes" aria-label="Pacientes"></section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../shared/js/acessibilidade.js" defer></script>
+  <script type="module">
+    import { api } from '../shared/js/api.js';
+    import { alternarTema, comCarregamento, confirmar, renderizarIcones, toast } from '../shared/js/ui.js';
+    import { exigirLogin, sair } from '../shared/js/guarda.js';
+
+    const eu = exigirLogin('admin');
+    if (eu) iniciar();
+
+    const $ = (id) => document.getElementById(id);
+    // Cria elementos sem innerHTML: nomes digitados por usuários nunca viram HTML.
+    const h = (tag, classe, ...filhos) => {
+      const e = document.createElement(tag);
+      if (classe) e.className = classe;
+      filhos.flat().forEach((f) => { if (f != null && f !== false) e.append(f); });
+      return e;
+    };
+    const ico = (nome) => { const i = document.createElement('i'); i.dataset.lucide = nome; return i; };
+    const btn = (classe, texto, icone, onclick) => {
+      const b = h('button', `btn ${classe}`, icone ? ico(icone) : null, texto); b.type = 'button'; b.addEventListener('click', onclick); return b;
+    };
+    const dt = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const dia = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
+    const cpfFmt = (c) => c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+    const iniciais = (n) => n.replace(/^(Dr|Dra)\.?\s+/i, '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+    const ROT = { agendada: 'Agendada', concluida: 'Concluída', cancelada: 'Cancelada' };
+    const sem = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const D = { resumo: null, ag: [], med: [], pac: [], esp: [] };
+    const F = { ag: '', agStatus: 'todos', med: '', pac: '' };
+
+    async function carregar() {
+      try {
+        [D.resumo, D.ag, D.med, D.pac, D.esp] = await Promise.all([
+          api('/admin/resumo'), api('/admin/agendamentos'), api('/admin/medicos'), api('/admin/pacientes'),
+          api('/especialidades', { autenticado: false }),
+        ]);
+        desenhar();
+      } catch (e) {
+        if (e.status === 401 || e.status === 403) return sair();
+        toast(e.message, 'erro', 6000);
+      }
+    }
+    async function agir(tarefa, ok) {
+      try { await tarefa(); if (ok) toast(ok, 'sucesso'); await carregar(); }
+      catch (e) { toast(e.message, 'erro', 5000); }
+    }
+    function desenhar() { geral(); agendamentos(); medicos(); pacientes(); renderizarIcones(); }
+
+    function dialogo(...conteudo) {
+      const d = h('dialog', 'modal', ...conteudo);
+      d.addEventListener('click', (e) => {
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      });
+      d.addEventListener('close', () => d.remove());
+      document.body.append(d); d.showModal(); renderizarIcones(); return d;
+    }
+    const cabeca = (titulo, sub, ...extra) => h('div', 'cabeca', h('div', '', h('h1', '', titulo), h('p', 'muted', sub)), h('div', 'row', extra));
+    const vazio = (t) => h('div', 'card vazio', t);
+
+    /* ===== Visão geral ===== */
+    function geral() {
+      const t = D.resumo.totais, hora = new Date().getHours();
+      const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+      const cards = [
+        ['users', t.pacientes, 'Pacientes cadastrados'], ['stethoscope', t.medicos, 'Médicos ativos'],
+        ['calendar-check', t.agendadas, 'Consultas agendadas'], ['clock', t.horariosLivres, 'Horários livres'],
+      ].map(([i, n, r]) => {
+        const num = h('strong', '', '0');
+        const inicio = performance.now();
+        const passo = (agora) => {
+          const p = Math.min((agora - inicio) / 900, 1);
+          num.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(passo);
+        };
+        requestAnimationFrame(passo);
+        return h('article', 'card stat', h('div', 'icone-circulo', ico(i)), h('div', '', num, h('span', '', r)));
+      });
+
+      const max = Math.max(1, ...D.resumo.porEspecialidade.map((x) => x.total));
+      const barras = D.resumo.porEspecialidade.map((x) => {
+        const b = h('b'); requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = `${(x.total / max) * 100}%`; }));
+        return h('div', 'barra', h('span', '', x.nome), h('i', '', b), h('strong', '', String(x.total)));
+      });
+      const prox = D.ag.filter((a) => a.status === 'agendada').sort((a, b) => a.dataHora.localeCompare(b.dataHora)).slice(0, 5)
+        .map((a) => { const d = new Date(a.dataHora);
+          return h('div', 'prox', h('div', 'data', h('strong', '', String(d.getDate()).padStart(2, '0')), d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')),
+            h('div', '', h('strong', '', a.pacienteNome), h('small', 'muted', `${a.especialidade} · ${a.medicoNome} · ${dt(a.dataHora).slice(-5)}`))); });
+
+      $('v-geral').replaceChildren(
+        cabeca(`${saudacao}, ${eu.nome.split(' ')[0]}`, 'Veja como está a clínica hoje.'),
+        h('div', 'stats', cards),
+        h('div', 'duas',
+          h('div', 'card', h('h2', '', 'Consultas agendadas por especialidade'), barras),
+          h('div', 'card', h('h2', '', 'Próximas consultas'), prox.length ? prox : h('p', 'muted', 'Nenhuma consulta agendada.'))));
+    }
+
+    /* ===== Agendamentos ===== */
+    function agendamentos() {
+      const busca = $('busca-ag')?.value ?? F.ag;
+      F.ag = busca;
+      const lista = D.ag.filter((a) => (F.agStatus === 'todos' || a.status === F.agStatus) &&
+        sem(`${a.pacienteNome} ${a.medicoNome} ${a.especialidade}`).includes(sem(busca)));
+      const input = h('input', 'input'); input.id = 'busca-ag'; input.type = 'search'; input.placeholder = 'Buscar paciente, médico ou especialidade'; input.value = busca;
+      input.addEventListener('input', () => { agendamentos(); $('busca-ag').focus(); renderizarIcones(); });
+      const chips = h('div', 'chips', [['todos', 'Todas'], ['agendada', 'Agendadas'], ['concluida', 'Concluídas'], ['cancelada', 'Canceladas']].map(([k, r]) => {
+        const c = h('button', 'chip', r); c.type = 'button'; c.setAttribute('aria-pressed', String(F.agStatus === k));
+        c.addEventListener('click', () => { F.agStatus = k; agendamentos(); renderizarIcones(); }); return c;
+      }));
+      const linhas = lista.map((a, i) => {
+        const tr = h('tr'); tr.style.animationDelay = `${Math.min(i, 12) * 25}ms`;
+        const nome = h('button', 'link', a.pacienteNome); nome.type = 'button'; nome.addEventListener('click', () => detalhe(a.pacienteId));
+        const acoes = h('div', 'acoes');
+        if (a.status === 'agendada') acoes.append(
+          btn('btn-ghost btn-sm', '', 'check', () => agir(() => api(`/admin/agendamentos/${a.id}/concluir`, { metodo: 'PUT' }), 'Consulta concluída.')),
+          btn('btn-ghost btn-sm', '', 'x', async () => {
+            if (await confirmar({ titulo: 'Cancelar consulta?', mensagem: `${a.pacienteNome} — ${a.especialidade}, ${dt(a.dataHora)}. O horário volta para a agenda.`, confirmarTexto: 'Cancelar consulta', cancelarTexto: 'Manter', perigo: true }))
+              agir(() => api(`/admin/agendamentos/${a.id}`, { metodo: 'DELETE' }), 'Consulta cancelada.');
+          }));
+        acoes.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-label', k === 0 && a.status === 'agendada' ? 'Marcar como concluída' : 'Cancelar consulta'));
+        tr.append(h('td', '', dt(a.dataHora)), h('td', '', nome), h('td', '', a.medicoNome), h('td', '', a.especialidade),
+          h('td', '', h('span', `badge badge-${a.status}`, ROT[a.status])), h('td', '', acoes));
+        return tr;
+      });
+      $('v-agendamentos').replaceChildren(cabeca('Agendamentos', `${D.ag.length} no total · ${lista.length} exibidos`),
+        h('div', 'barra-ferr', input, chips),
+        linhas.length ? h('div', 'card tabela', h('table', '', h('thead', '', h('tr', '', ['Data e hora', 'Paciente', 'Médico', 'Especialidade', 'Status', ''].map((x) => h('th', '', x)))), h('tbody', '', linhas))) : vazio('Nenhum agendamento encontrado.'));
+    }
+
+    /* ===== Médicos ===== */
+    function medicos() {
+      const busca = $('busca-med')?.value ?? F.med;
+      const lista = D.med.filter((m) => sem(`${m.nome} ${m.crm} ${m.especialidade}`).includes(sem(busca)));
+      const input = h('input', 'input'); input.id = 'busca-med'; input.type = 'search'; input.placeholder = 'Buscar médico, CRM ou especialidade'; input.value = busca;
+      input.addEventListener('input', () => { medicos(); $('busca-med').focus(); renderizarIcones(); });
+      const cards = lista.map((m, i) => {
+        const c = h('article', `card med${m.ativo ? '' : ' off'}`); c.style.animationDelay = `${Math.min(i, 10) * 40}ms`;
+        c.append(
+          h('header', '', h('div', 'avatar', iniciais(m.nome)), h('div', '', h('strong', '', m.nome), h('p', 'muted', m.crm))),
+          h('div', '', h('span', 'badge badge-agendada', m.especialidade), ' ', m.ativo ? null : h('span', 'badge badge-cancelada', 'Inativo')),
+          h('p', 'muted', m.bio || 'Sem descrição.'),
+          h('div', 'mini', h('div', '', h('strong', '', String(m.horariosLivres)), 'horários livres'), h('div', '', h('strong', '', String(m.agendadas)), 'consultas agendadas')),
+          btn('btn-secondary btn-sm', m.ativo ? 'Desativar' : 'Reativar', m.ativo ? 'eye-off' : 'eye',
+            () => agir(() => api(`/admin/medicos/${m.id}/ativo`, { metodo: 'PUT', corpo: { ativo: !m.ativo } }), m.ativo ? 'Médico desativado. Ele some do agendamento.' : 'Médico reativado.')));
+        return c;
+      });
+      $('v-medicos').replaceChildren(cabeca('Médicos', `${D.med.length} cadastrados`, btn('btn-primary', 'Novo médico', 'plus', novoMedico)),
+        h('div', 'barra-ferr', input), cards.length ? h('div', 'medicos', cards) : vazio('Nenhum médico encontrado.'));
+    }
+
+    function novoMedico() {
+      const campo = (rot, el, id) => { el.id = id; el.className = 'input'; const l = h('label', '', rot); l.htmlFor = id; return h('div', 'campo', l, el); };
+      const nome = h('input'); nome.type = 'text'; nome.placeholder = 'Dra. Ana Souza'; nome.maxLength = 120; nome.required = true;
+      const crm = h('input'); crm.type = 'text'; crm.placeholder = 'CRM-SP 123456'; crm.maxLength = 20; crm.required = true;
+      const esp = h('select', '', h('option', '', 'Escolha...'), D.esp.map((e) => { const o = h('option', '', e.nome); o.value = e.id; return o; })); esp.required = true;
+      const bio = h('textarea'); bio.maxLength = 300; bio.placeholder = 'Uma frase sobre o atendimento';
+      const erro = h('div', 'erro'); erro.setAttribute('role', 'alert');
+      const ini = h('div', 'avatar', '?'), pNome = h('strong', '', 'Nome do médico'), pSub = h('span', 'muted', 'CRM · Especialidade');
+      const atualiza = () => { ini.textContent = iniciais(nome.value) || '?'; pNome.textContent = nome.value || 'Nome do médico';
+        pSub.textContent = `${crm.value || 'CRM'} · ${esp.selectedOptions[0]?.value ? esp.selectedOptions[0].text : 'Especialidade'}`; };
+      [nome, crm, esp].forEach((e) => e.addEventListener('input', atualiza));
+      const salvar = h('button', 'btn btn-primary', 'Cadastrar médico'); salvar.type = 'submit';
+      const cancelar = h('button', 'btn btn-secondary', 'Cancelar'); cancelar.type = 'button';
+      const form = h('form', '', campo('Nome completo', nome, 'nm-nome'), h('div', 'duas', campo('CRM', crm, 'nm-crm'), campo('Especialidade', esp, 'nm-esp')),
+        campo('Sobre o médico (opcional)', bio, 'nm-bio'), h('div', 'previa', ini, h('div', '', pNome, h('br'), pSub)), erro,
+        h('p', 'muted', 'Ao cadastrar, a agenda dos próximos 14 dias úteis (09h às 16h) é criada automaticamente.'),
+        h('div', 'modal-acoes', cancelar, salvar));
+      form.noValidate = true;
+      const d = dialogo(h('h3', '', 'Novo médico'), form);
+      cancelar.addEventListener('click', () => d.close());
+      nome.focus();
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault(); erro.textContent = '';
+        if (nome.value.trim().length < 3) { erro.textContent = 'Informe o nome do médico.'; return nome.focus(); }
+        if (crm.value.trim().length < 4) { erro.textContent = 'Informe o CRM.'; return crm.focus(); }
+        if (!esp.value || esp.selectedIndex === 0) { erro.textContent = 'Escolha a especialidade.'; return esp.focus(); }
+        await comCarregamento(salvar, async () => {
+          try {
+            await api('/admin/medicos', { metodo: 'POST', corpo: { nome: nome.value.trim(), crm: crm.value.trim(), especialidadeId: Number(esp.value), bio: bio.value.trim() || null } });
+            d.close(); toast('Médico cadastrado! Já aparece para os pacientes.', 'sucesso'); await carregar();
+          } catch (err) { erro.textContent = err.message; }
+        });
+      });
+    }
+
+    /* ===== Pacientes ===== */
+    function pacientes() {
+      const busca = $('busca-pac')?.value ?? F.pac;
+      const lista = D.pac.filter((p) => sem(`${p.nome} ${p.email} ${p.cpf} ${p.telefone}`).includes(sem(busca)));
+      const input = h('input', 'input'); input.id = 'busca-pac'; input.type = 'search'; input.placeholder = 'Buscar nome, e-mail, CPF ou telefone'; input.value = busca;
+      input.addEventListener('input', () => { pacientes(); $('busca-pac').focus(); renderizarIcones(); });
+      const linhas = lista.map((p, i) => {
+        const tr = h('tr'); tr.style.animationDelay = `${Math.min(i, 12) * 25}ms`;
+        const nome = h('button', 'link', p.nome); nome.type = 'button'; nome.addEventListener('click', () => detalhe(p.id));
+        tr.append(h('td', '', nome, h('small', '', p.email)), h('td', '', cpfFmt(p.cpf)), h('td', '', p.telefone || '—'), h('td', '', dia(p.dataNascimento)),
+          h('td', '', dia(p.criadoEm)), h('td', '', String(p.consultas)), h('td', '', h('span', `badge ${p.ativo ? 'badge-concluida' : 'badge-cancelada'}`, p.ativo ? 'Ativo' : 'Bloqueado')),
+          h('td', '', h('div', 'acoes', btn('btn-ghost btn-sm', 'Ver dados', 'id-card', () => detalhe(p.id)))));
+        return tr;
+      });
+      $('v-pacientes').replaceChildren(cabeca('Pacientes', `${D.pac.length} cadastrados · ${lista.length} exibidos`), h('div', 'barra-ferr', input),
+        linhas.length ? h('div', 'card tabela', h('table', '', h('thead', '', h('tr', '', ['Paciente', 'CPF', 'Telefone', 'Nascimento', 'Cadastro', 'Consultas', 'Status', ''].map((x) => h('th', '', x)))), h('tbody', '', linhas))) : vazio('Nenhum paciente encontrado.'));
+    }
+
+    function detalhe(pacienteId) {
+      const p = D.pac.find((x) => x.id === pacienteId); if (!p) return;
+      const consultas = D.ag.filter((a) => a.pacienteId === p.id).sort((a, b) => b.dataHora.localeCompare(a.dataHora));
+      const dado = (r, v) => [h('dt', '', r), h('dd', '', v)];
+      const fechar = h('button', 'btn btn-secondary', 'Fechar'); fechar.type = 'button';
+      const d = dialogo(
+        h('div', 'previa', h('div', 'avatar', iniciais(p.nome)), h('div', '', h('strong', '', p.nome), h('br'), h('span', 'muted', p.email))),
+        h('dl', 'dados', dado('CPF', cpfFmt(p.cpf)), dado('Telefone', p.telefone || '—'), dado('Nascimento', dia(p.dataNascimento)),
+          dado('Cadastrado em', dt(p.criadoEm)), dado('Consultas', String(p.consultas)), dado('Status', p.ativo ? 'Ativo' : 'Bloqueado')),
+        h('h3', '', 'Histórico de consultas'),
+        consultas.length ? consultas.map((a) => h('div', 'prox', h('div', '', h('strong', '', a.especialidade), h('small', 'muted', `${a.medicoNome} · ${dt(a.dataHora)}`)), h('span', `badge badge-${a.status}`, ROT[a.status])))
+          : h('p', 'muted', 'Este paciente ainda não agendou consultas.'),
+        h('div', 'modal-acoes',
+          btn(p.ativo ? 'btn-danger' : 'btn-primary', p.ativo ? 'Bloquear acesso' : 'Liberar acesso', p.ativo ? 'lock' : 'unlock', () => {
+            d.close(); agir(() => api(`/admin/pacientes/${p.usuarioId}/ativo`, { metodo: 'PUT', corpo: { ativo: !p.ativo } }), p.ativo ? 'Acesso bloqueado.' : 'Acesso liberado.');
+          }), fechar));
+      fechar.addEventListener('click', () => d.close());
+    }
+
+    /* ===== Navegação ===== */
+    function aba(nome) {
+      if (!$(`v-${nome}`)) nome = 'geral';
+      document.querySelectorAll('.vista').forEach((v) => v.classList.toggle('on', v.id === `v-${nome}`));
+      document.querySelectorAll('[data-aba]').forEach((b) => b.toggleAttribute('aria-current', b.dataset.aba === nome) || b.removeAttribute('aria-current'));
+      document.querySelectorAll('[data-aba]').forEach((b) => { if (b.dataset.aba === nome) b.setAttribute('aria-current', 'page'); });
+      history.replaceState(null, '', `#${nome}`);
+      window.scrollTo({ top: 0 });
+    }
+    function iniciar() {
+      $('eu-nome').textContent = eu.nome.split(' ')[0]; $('eu-ini').textContent = iniciais(eu.nome);
+      $('btn-tema').addEventListener('click', alternarTema); $('btn-sair').addEventListener('click', sair);
+      document.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => aba(b.dataset.aba)));
+      window.addEventListener('hashchange', () => aba(location.hash.slice(1)));
+      aba(location.hash.slice(1)); renderizarIcones(); carregar();
+    }
+  </script>
+</body>
+</html>

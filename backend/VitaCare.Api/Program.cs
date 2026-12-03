@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using VitaCare.Api.Data;
 using VitaCare.Api.Repositories;
 using VitaCare.Api.Services;
+using Microsoft.Extensions.FileProviders;
 
 // Faz o Dapper entender colunas como "senha_hash" em propriedades como "SenhaHash"
 Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
@@ -50,7 +51,9 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
-
+var pastaFront = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "..", "frontend"));
+app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(pastaFront) });
+app.MapGet("/", () => Results.Redirect("/paciente/index.html"));
 app.UseCors("Front");
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,5 +1,5 @@
 // VitaCare - Camada única de comunicação com a API
-export const API_URL = 'http://localhost:5000/api';
+export const API_URL = 'http://localhost:5246/api';
 const CHAVE_SESSAO = 'vitacare.sessao';
 
 export const sessao = {

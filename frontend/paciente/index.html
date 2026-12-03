@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VitaCare — Sua saúde, organizada</title>
+  <meta name="description" content="Agende consultas médicas online na VitaCare: escolha a especialidade, o médico e o melhor horário.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E">
+  <!-- Aplica o tema antes de desenhar a página, para não piscar claro -> escuro -->
+  <script>
+    (function () {
+      var t = localStorage.getItem('vitacare.tema');
+      var escuro = t ? t === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = escuro ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="css/paciente.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b7f70">
+  <link rel="apple-touch-icon" href="icones/icone-192.png">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <a class="marca" href="index.html"><i data-lucide="heart-pulse"></i> VitaCare</a>
+      <nav class="row" id="acoes-topo" aria-label="Principal">
+        <button id="btn-tema" class="btn btn-ghost btn-sm" type="button" aria-label="Alternar entre tema claro e escuro">
+          <i data-lucide="moon"></i> <span class="oculta-mobile">Tema</span>
+        </button>
+        <a class="btn btn-ghost btn-sm" data-visitante href="entrar.html">Entrar</a>
+        <a class="btn btn-primary btn-sm" data-visitante href="entrar.html#cadastro">Criar conta</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="stack" style="--space: 1.25rem">
+          <span class="badge badge-agendada">Agendamento online</span>
+          <h1>Sua saúde, <span class="destaque">organizada.</span></h1>
+          <p class="lead">Escolha a especialidade, o médico e o horário que cabe na sua rotina. Confirme em poucos cliques e acompanhe tudo em um só lugar.</p>
+          <div class="row">
+            <a class="btn btn-primary btn-lg" href="agendar.html"><i data-lucide="calendar-check"></i> Agendar consulta</a>
+            <a class="btn btn-secondary btn-lg" href="#como-funciona">Como funciona</a>
+          </div>
+        </div>
+
+        <!-- Ilustração decorativa: não é conteúdo, por isso escondida de leitores de tela -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="card">
+            <div class="linha">
+              <div class="icone-circulo"><i data-lucide="heart-pulse"></i></div>
+              <span class="badge badge-agendada">Agendada</span>
+            </div>
+            <p style="margin: .9rem 0 0"><strong>Cardiologia</strong><br><span class="muted">Terça-feira, 10:30</span></p>
+          </div>
+          <div class="card">
+            <div class="linha">
+              <div class="icone-circulo"><i data-lucide="baby"></i></div>
+              <span class="badge badge-concluida">Concluída</span>
+            </div>
+            <p style="margin: .9rem 0 0"><strong>Pediatria</strong><br><span class="muted">Sexta-feira, 14:00</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="como-funciona">
+      <div class="container">
+        <div class="secao-titulo">
+          <h2>Como funciona</h2>
+          <p class="muted">Do cadastro à confirmação, em três passos simples.</p>
+        </div>
+        <div class="passos">
+          <article class="card passo">
+            <h3>Crie sua conta</h3>
+            <p class="muted">Cadastro rápido com nome, e-mail e CPF. É só uma vez.</p>
+          </article>
+          <article class="card passo">
+            <h3>Escolha especialidade, médico e horário</h3>
+            <p class="muted">Veja só os horários realmente livres e escolha o que combina com você.</p>
+          </article>
+          <article class="card passo">
+            <h3>Confirme e acompanhe</h3>
+            <p class="muted">Consulte suas consultas e cancele quando precisar, sem burocracia.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <div class="secao-titulo">
+          <h2>Pensado para todo mundo</h2>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="icone-circulo"><i data-lucide="hand"></i></div>
+            <h3>Acessível em Libras</h3>
+            <p class="muted">Tradução para Libras com o VLibras em todas as telas.</p>
+          </article>
+          <article class="card">
+            <div class="icone-circulo"><i data-lucide="smartphone"></i></div>
+            <h3>No celular e no computador</h3>
+            <p class="muted">Layout que se ajusta ao tamanho da tela, com tema claro e escuro.</p>
+          </article>
+          <article class="card">
+            <div class="icone-circulo"><i data-lucide="calendar-x"></i></div>
+            <h3>Cancelamento simples</h3>
+            <p class="muted">Cancelou? O horário volta para a agenda e outra pessoa pode usá-lo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape muted">
+    <div class="container">VitaCare · Projeto Integrador Multidisciplinar — UNIP</div>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../shared/js/acessibilidade.js" defer></script>
+  <script type="module">
+    import { sessao } from '../shared/js/api.js';
+    import { alternarTema, renderizarIcones } from '../shared/js/ui.js';
+    import { sair } from '../shared/js/guarda.js';
+
+    document.getElementById('btn-tema').addEventListener('click', alternarTema);
+
+    // Visitante vê "Entrar / Criar conta"; paciente logado vê saudação, consultas e sair.
+    const logado = !sessao.expirada() && sessao.perfil === 'paciente';
+    if (logado) {
+      const nav = document.getElementById('acoes-topo');
+      nav.querySelectorAll('[data-visitante]').forEach((el) => el.remove());
+
+      const saudacao = document.createElement('span');
+      saudacao.className = 'muted saudacao';
+      saudacao.textContent = `Olá, ${(sessao.obter()?.nome ?? '').split(' ')[0]}`;
+
+      const consultas = document.createElement('a');
+      consultas.className = 'btn btn-ghost btn-sm';
+      consultas.href = 'minhas-consultas.html';
+      consultas.textContent = 'Minhas consultas';
+
+      const botaoSair = document.createElement('button');
+      botaoSair.type = 'button';
+      botaoSair.className = 'btn btn-secondary btn-sm';
+      const icone = document.createElement('i');
+      icone.setAttribute('data-lucide', 'log-out');
+      botaoSair.append(icone, ' Sair');
+      botaoSair.addEventListener('click', sair);
+
+      nav.append(saudacao, consultas, botaoSair);
+    }
+
+    renderizarIcones();
+  </script>
+</body>
+</html>
