@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minhas consultas — VitaCare</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%BA%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var t = localStorage.getItem('vitacare.tema');
+      var escuro = t ? t === 'escuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = escuro ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="../shared/css/components.css">
+  <link rel="stylesheet" href="css/paciente.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <a class="marca" href="index.html"><i data-lucide="heart-pulse"></i> VitaCare</a>
+      <nav class="row" aria-label="Principal">
+        <button id="btn-tema" class="btn btn-ghost btn-sm" type="button" aria-label="Alternar entre tema claro e escuro">
+          <i data-lucide="moon"></i> <span class="oculta-mobile">Tema</span>
+        </button>
+        <span id="saudacao" class="muted saudacao"></span>
+        <a class="btn btn-ghost btn-sm" data-nav="agendar" href="agendar.html">Agendar</a>
+        <a class="btn btn-ghost btn-sm" data-nav="consultas" href="minhas-consultas.html">Minhas consultas</a>
+        <button id="btn-sair" class="btn btn-secondary btn-sm" type="button"><i data-lucide="log-out"></i> Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="container">
+      <div class="pagina-titulo">
+        <h1>Minhas consultas</h1>
+        <p class="muted">Acompanhe e cancele quando precisar. O horário cancelado volta para a agenda.</p>
+      </div>
+      <div id="alerta" class="alerta" role="alert" hidden></div>
+      <div class="filtros" role="group" aria-label="Filtrar consultas">
+        <button type="button" data-filtro="proximas" aria-pressed="true">Próximas <span data-conta="proximas"></span></button>
+        <button type="button" data-filtro="historico" aria-pressed="false">Histórico <span data-conta="historico"></span></button>
+      </div>
+      <div class="lista" id="lista" aria-live="polite"></div>
+    </div>
+  </main>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../shared/js/acessibilidade.js" defer></script>
+  <script type="module">
+    import { api } from '../shared/js/api.js';
+    import { comCarregamento, confirmar, formatarDataHora, formatarHora, renderizarIcones, toast } from '../shared/js/ui.js';
+    import { iniciarPagina, sessaoVenceu } from './js/topo.js';
+
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, classe, texto) => {
+      const e = document.createElement(tag);
+      if (classe) e.className = classe;
+      if (texto !== undefined) e.textContent = texto;
+      return e;
+    };
+    const ROTULO = { agendada: 'Agendada', cancelada: 'Cancelada', concluida: 'Concluída' };
+    let consultas = [];
+    let filtro = 'proximas';
+
+    const ehProxima = (c) => c.status === 'agendada';
+
+    function desenhar() {
+      const proximas = consultas.filter(ehProxima).sort((a, b) => a.dataHora.localeCompare(b.dataHora));
+      const historico = consultas.filter((c) => !ehProxima(c)).sort((a, b) => b.dataHora.localeCompare(a.dataHora));
+      document.querySelector('[data-conta="proximas"]').textContent = `(${proximas.length})`;
+      document.querySelector('[data-conta="historico"]').textContent = `(${historico.length})`;
+      document.querySelectorAll('[data-filtro]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === filtro)));
+
+      const lista = filtro === 'proximas' ? proximas : historico;
+      if (!lista.length) { $('lista').replaceChildren(vazio()); renderizarIcones(); return; }
+      $('lista').replaceChildren(...lista.map((c, i) => cartao(c, i)));
+    }
+
+    function vazio() {
+      const v = el('div', 'card vazio');
+      if (filtro === 'proximas') {
+        v.append(el('h3', '', 'Você não tem consultas agendadas'), el('p', 'muted', 'Que tal marcar a primeira?'));
+        const a = el('a', 'btn btn-primary', 'Agendar consulta'); a.href = 'agendar.html'; v.append(a);
+      } else v.append(el('h3', '', 'Nada no histórico ainda'), el('p', 'muted', 'Consultas canceladas e concluídas aparecem aqui.'));
+      return v;
+    }
+
+    function cartao(c, i) {
+      const d = new Date(c.dataHora);
+      const card = el('article', `card consulta${ehProxima(c) ? '' : ' inativa'}`);
+      card.style.animationDelay = `${i * 50}ms`;
+      const data = el('div', 'data');
+      data.append(el('strong', '', String(d.getDate()).padStart(2, '0')), d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''));
+      const info = el('div');
+      info.append(el('h3', '', c.especialidade), el('p', 'muted', `${c.medicoNome} · ${formatarDataHora(c.dataHora)}`));
+      const acoes = el('div', 'acoes');
+      acoes.append(el('span', `badge badge-${c.status}`, ROTULO[c.status] ?? c.status));
+      if (ehProxima(c)) {
+        const b = el('button', 'btn btn-secondary btn-sm', 'Cancelar'); b.type = 'button';
+        b.addEventListener('click', () => cancelar(c, b));
+        acoes.append(b);
+      }
+      card.append(data, info, acoes);
+      return card;
+    }
+
+    async function cancelar(c, botao) {
+      const ok = await confirmar({
+        titulo: 'Cancelar esta consulta?',
+        mensagem: `${c.especialidade} com ${c.medicoNome}, ${formatarDataHora(c.dataHora)} às ${formatarHora(c.dataHora)}. O horário volta para a agenda.`,
+        confirmarTexto: 'Cancelar consulta', cancelarTexto: 'Manter', perigo: true,
+      });
+      if (!ok) return;
+      await comCarregamento(botao, async () => {
+        try {
+          await api(`/agendamentos/${c.id}`, { metodo: 'DELETE' });
+          c.status = 'cancelada';
+          toast('Consulta cancelada.', 'aviso');
+          desenhar();
+        } catch (erro) { if (!sessaoVenceu(erro)) toast(erro.message, 'erro'); }
+      });
+    }
+
+    async function carregar() {
+      $('lista').replaceChildren(...[0, 1, 2].map(() => { const s = el('div', 'skeleton'); s.style.height = '92px'; return s; }));
+      try {
+        consultas = await api('/agendamentos/meus');
+        desenhar();
+      } catch (erro) {
+        $('lista').replaceChildren();
+        if (sessaoVenceu(erro)) return;
+        const a = $('alerta'); a.replaceChildren(el('span', '', erro.message));
+        const b = el('button', 'btn btn-secondary btn-sm', 'Tentar de novo'); b.type = 'button';
+        b.addEventListener('click', () => { a.hidden = true; carregar(); });
+        a.append(b); a.hidden = false;
+      }
+    }
+
+    if (iniciarPagina('consultas')) {
+      document.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => { filtro = b.dataset.filtro; desenhar(); }));
+      carregar(); renderizarIcones();
+    }
+  </script>
+</body>
+</html>

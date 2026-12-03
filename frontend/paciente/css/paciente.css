@@ -48,3 +48,55 @@
 @media (max-width: 520px) {
   .oculta-mobile, .saudacao { display: none; }
 }
+
+/* ===== Páginas internas: agendar e minhas consultas ===== */
+.topo a[aria-current="page"] { color: var(--vc-primary); background: var(--vc-primary-soft); }
+.pagina { padding-block: clamp(1.5rem, 4vw, 3rem); min-height: calc(100vh - 64px); }
+.pagina-titulo { margin-bottom: 1.5rem; animation: vc-subir .5s var(--vc-ease) backwards; }
+.pagina-titulo h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -.02em; margin: 0 0 .25rem; }
+.alerta { padding: .75rem 1rem; border-radius: var(--vc-radius-sm); font-size: .92rem; font-weight: 500;
+          background: var(--vc-danger-soft); color: var(--vc-danger); display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+.agendar-grade { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.etapa { display: grid; gap: 1rem; margin-bottom: 1.75rem; animation: vc-subir .45s var(--vc-ease) backwards; }
+.etapa[hidden] { display: none; }
+.etapa h2 { font-size: 1.15rem; margin: 0; display: flex; align-items: center; gap: .6rem; }
+.etapa h2 .n { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center;
+               background: var(--vc-primary); color: var(--vc-on-primary); font-size: .85rem; font-weight: 800; }
+.esp-card { display: flex; align-items: center; gap: .8rem; font-weight: 600; }
+.esp-card .icone-circulo { margin: 0; flex: none; }
+.medico-card { display: flex; gap: 1rem; align-items: flex-start; }
+.medico-card p { margin: .2rem 0 0; font-size: .9rem; }
+.avatar { flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
+          background: var(--vc-primary-soft); color: var(--vc-primary); font-weight: 800; }
+.medico-card[aria-pressed="true"] .avatar { background: var(--vc-primary); color: var(--vc-on-primary); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { padding: .55rem .95rem; border-radius: 999px; border: 1px solid var(--vc-border); background: var(--vc-surface);
+        color: var(--vc-text); font: 600 .92rem var(--vc-font); cursor: pointer; text-align: center;
+        transition: transform .15s var(--vc-ease), background .2s, border-color .2s, color .2s; }
+.chip:hover { border-color: var(--vc-primary); transform: translateY(-2px); }
+.chip small { display: block; font-weight: 500; opacity: .75; font-size: .75rem; }
+.chip[aria-pressed="true"] { background: var(--vc-primary); border-color: var(--vc-primary); color: var(--vc-on-primary); }
+.resumo { position: sticky; top: 5rem; display: grid; gap: .9rem; }
+.resumo h2 { font-size: 1.1rem; margin: 0; }
+.resumo dl { margin: 0; display: grid; gap: .65rem; }
+.resumo dt { font-size: .8rem; color: var(--vc-muted); }
+.resumo dd { margin: 0; font-weight: 600; transition: color .2s; }
+.resumo dd.vazio { color: var(--vc-muted); font-weight: 400; }
+.resumo dd.novo { animation: vc-subir .35s var(--vc-ease); }
+.filtros { display: inline-grid; grid-auto-flow: column; gap: .25rem; padding: .3rem; margin-bottom: 1.25rem;
+           background: var(--vc-surface-2); border-radius: var(--vc-radius-sm); }
+.filtros button { padding: .55rem 1rem; border: 0; border-radius: 8px; background: transparent; color: var(--vc-muted);
+                  font: 600 .92rem var(--vc-font); cursor: pointer; transition: background .2s, color .2s; }
+.filtros button:hover { color: var(--vc-text); }
+.filtros button[aria-pressed="true"] { background: var(--vc-surface); color: var(--vc-text); box-shadow: var(--vc-shadow); }
+.lista { display: grid; gap: .9rem; }
+.consulta { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; animation: vc-subir .4s var(--vc-ease) backwards; }
+.consulta .data { text-align: center; min-width: 3.6rem; padding: .45rem .6rem; border-radius: var(--vc-radius-sm);
+                  background: var(--vc-primary-soft); color: var(--vc-primary); line-height: 1.1; font-size: .8rem; font-weight: 700; }
+.consulta .data strong { display: block; font-size: 1.5rem; }
+.consulta.inativa .data { background: var(--vc-surface-2); color: var(--vc-muted); }
+.consulta h3 { margin: 0 0 .15rem; font-size: 1.05rem; }
+.consulta .acoes { display: grid; gap: .5rem; justify-items: end; }
+.vazio { text-align: center; padding: 2.5rem 1rem; display: grid; gap: .75rem; justify-items: center; }
+@media (max-width: 900px) { .agendar-grade { grid-template-columns: 1fr; } .resumo { position: static; } }
+@media (max-width: 560px) { .consulta { grid-template-columns: auto 1fr; } .consulta .acoes { grid-column: 1 / -1; justify-items: stretch; } }
